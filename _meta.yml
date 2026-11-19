@@ -1,0 +1,12 @@
+name: Arts Centre
+description: Bold and editorial, with a confident serif display, warm cream palette and big imagery. Built for multi-arts venues and centres.
+accent_color: "#ff3d20"
+preview_image: null
+
+# Editable content slots (#1090). Canonical keys are shared across templates, so
+# switching templates reuses whatever's already set. Shown at onboarding (only
+# the required + still-empty ones) and in the Customise panel.
+content:
+  - { key: hero_image, label: "Hero / background image", type: image,    scope: setting }
+  - { key: tagline,    label: "Strapline",                type: text,     scope: setting, required: true }
+  - { key: home_intro, label: "Welcome blurb",            type: richtext, scope: snippet,  required: false }

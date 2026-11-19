@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} — {% endif %}{{ site.data.settings.name }}</title>
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/apple-touch-icon.png" sizes="180x180" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  {% capture meta_desc %}{% if page.meta_description %}{{ page.meta_description }}{% elsif page.description %}{{ page.description }}{% else %}{{ site.data.settings.name }}{% endif %}{% endcapture %}
+  {% assign meta_desc = meta_desc | strip_html | strip | truncate: 160 %}
+  <meta name="description" content="{{ meta_desc }}" />
+  <link rel="canonical" href="{{ page.url | absolute_url }}" />
+  <meta property="og:type" content="{% if page.start_date %}event{% else %}website{% endif %}" />
+  <meta property="og:site_name" content="{{ site.data.settings.name }}" />
+  <meta property="og:title" content="{% if page.title %}{{ page.title }}{% else %}{{ site.data.settings.name }}{% endif %}" />
+  <meta property="og:description" content="{{ meta_desc }}" />
+  <meta property="og:url" content="{{ page.url | absolute_url }}" />
+  {% if page.image %}<meta property="og:image" content="{{ page.image.og | default: page.image.medium | absolute_url }}" />{% else %}<meta property="og:image" content="{{ '/og-default.png' | absolute_url }}" />{% endif %}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{% if page.title %}{{ page.title }}{% else %}{{ site.data.settings.name }}{% endif %}" />
+  <meta name="twitter:description" content="{{ meta_desc }}" />
+  {% if page.image %}<meta name="twitter:image" content="{{ page.image.og | default: page.image.medium | absolute_url }}" />{% endif %}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,500;1,9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!--
+    ════════════════════════════════════════════════════════════════════
+    STYLE GUIDE — "Letterpress" (the Arts Centre template)
+    Palette (named, proportioned — drawn from uncoated poster stock + riso ink):
+      Newsprint  #f1ebdd   — paper / dominant (~68%)
+      Pressed    #141210   — ink: type, 2px rules, dark panels (~22%)
+      Riso Coral #ff3d20   — primary spot: labels, rules, primary action (~7%)
+      Riso Blue  #1f49e0   — secondary spot: links, the hard hover shadow (~3%)
+    Type:  Fraunces (display, high-contrast serif) · Space Mono (labels, dates,
+           nav — editorial print voice) · Inter (body).
+    Stance: FLAT. No radius, no soft shadows, no blur. Everything sits on 2px
+           ink rules; interaction = a hard offset "print" shadow in a spot colour.
+    ════════════════════════════════════════════════════════════════════
+  -->
+  <style>
+    :root {
+      --paper: #f1ebdd;
+      --paper-2: #e7dfcc;
+      --ink: #141210;
+      --ink-70: #4a443b;
+      --coral: #ff3d20;
+      --blue: #1f49e0;
+      --rule: 2px solid var(--ink);
+      --mono: "Space Mono", ui-monospace, monospace;
+      --maxw: 1200px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      /* faint uncoated-paper grain */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+    h1, h2, h3, h4 { font-family: "Fraunces", Georgia, serif; line-height: 1.02; font-weight: 600; letter-spacing: -0.015em; }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+    .mono { font-family: var(--mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .14em; }
+
+    /* ── Header: solid, thick ink rule, no blur ── */
+    .site-head { background: var(--paper); border-bottom: var(--rule); position: sticky; top: 0; z-index: 50; }
+    .site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; }
+    .wordmark { font-family: "Fraunces", serif; font-weight: 900; font-size: 1.5rem; letter-spacing: -0.03em; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; gap: .5rem; }
+    .wordmark::before { content: ""; width: 15px; height: 15px; background: var(--coral); display: inline-block; }
+    .nav { display: flex; align-items: center; gap: 26px; }
+    .nav a { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; text-decoration: none; color: var(--ink); padding-bottom: 2px; border-bottom: 2px solid transparent; transition: border-color .12s; }
+    .nav a:hover { border-color: var(--coral); }
+    .nav-toggle { display: none; background: none; border: 0; font-size: 1.5rem; cursor: pointer; }
+
+    /* ── Buttons: squared, hard offset shadow ── */
+    .btn { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--mono); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; padding: .8rem 1.3rem; border: var(--rule); background: var(--paper); color: var(--ink); box-shadow: 4px 4px 0 var(--ink); transition: transform .1s, box-shadow .1s; }
+    .btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--blue); }
+    .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn-primary { background: var(--coral); color: #fff; border-color: var(--ink); }
+    .btn-ink { background: var(--ink); color: var(--paper); }
+    .btn-light { background: transparent; color: var(--paper); border-color: var(--paper); box-shadow: 4px 4px 0 var(--coral); }
+
+    /* ── Sections ── */
+    .section { padding: 76px 0; }
+    .section + .section { border-top: var(--rule); }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 38px; flex-wrap: wrap; }
+    .section-head h2 { font-size: clamp(2rem, 4.5vw, 3.1rem); font-weight: 900; }
+    .eyebrow { display: inline-block; font-family: var(--mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .16em; color: var(--coral); margin-bottom: .7rem; }
+    .eyebrow::before { content: "— "; }
+
+    /* ── Hero: duotone riso overlay, no soft gradient ── */
+    .hero { position: relative; background: var(--ink); color: var(--paper); border-bottom: var(--rule); overflow: hidden; }
+    .hero-media { position: absolute; inset: 0; }
+    .hero-media img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15); opacity: .38; mix-blend-mode: luminosity; }
+    .hero-media::after { content: ""; position: absolute; inset: 0; background: var(--coral); mix-blend-mode: multiply; opacity: .22; }
+    .hero-inner { position: relative; padding: 104px 0 88px; }
+    .hero .eyebrow { color: var(--paper); }
+    .hero .eyebrow::before { content: "— "; color: var(--coral); }
+    .hero h1 { font-size: clamp(2.8rem, 8vw, 6rem); font-weight: 900; max-width: 16ch; }
+    .hero-lead { max-width: 48ch; margin-top: 1.4rem; font-size: 1.1rem; color: #e7dfcc; }
+    .hero-lead strong { color: #fff; }
+    .hero-meta { margin-top: 1.5rem; font-family: var(--mono); font-size: .82rem; text-transform: uppercase; letter-spacing: .1em; color: var(--coral); }
+    .hero-kicker { font-family: var(--mono); font-size: .82rem; text-transform: uppercase; letter-spacing: .12em; color: var(--coral); margin-bottom: 1.1rem; }
+    .btn-row { margin-top: 2rem; display: flex; gap: 14px; flex-wrap: wrap; }
+
+    /* ── Event grid: flat cards, ink rule, coral top-bar ── */
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-left: var(--rule); border-top: var(--rule); }
+    .grid .card { border-right: var(--rule); border-bottom: var(--rule); }
+    .card { background: var(--paper); display: flex; flex-direction: column; position: relative; transition: background .12s; }
+    .card:hover { background: var(--paper-2); }
+    .card-img { aspect-ratio: 4/3; border-bottom: var(--rule); overflow: hidden; background: var(--ink); }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.2); }
+    .card-noimg { aspect-ratio: 4/3; border-bottom: var(--rule); display: grid; place-items: center; background: var(--coral); color: var(--ink); font-family: "Fraunces", serif; font-size: 3.5rem; font-weight: 900; }
+    .card-body { padding: 22px; display: flex; flex-direction: column; flex: 1; }
+    .card-cat { font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: var(--coral); margin-bottom: .6rem; }
+    .card h3 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+    .card h3 a { text-decoration: none; background-image: linear-gradient(var(--coral),var(--coral)); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .2s; padding-bottom: 2px; }
+    .card:hover h3 a { background-size: 100% 2px; }
+    .card-date { font-family: var(--mono); font-size: .76rem; color: var(--ink-70); margin: .7rem 0; }
+    .card-desc { font-size: .93rem; color: var(--ink-70); margin-bottom: 1.1rem; }
+    .card-foot { margin-top: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .tag { font-family: var(--mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; padding: .25rem .55rem; border: 1.5px solid var(--ink); }
+
+    /* ── News ── */
+    .news-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+    .news-item { display: flex; flex-direction: column; }
+    .news-item .ni-img { aspect-ratio: 16/10; border: var(--rule); overflow: hidden; background: var(--ink); }
+    .news-item .ni-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.2); }
+    .news-item .ni-noimg { aspect-ratio: 16/10; border: var(--rule); background: var(--blue); display: grid; place-items: center; color: var(--paper); font-family: "Fraunces", serif; font-size: 2.6rem; font-weight: 900; }
+    .news-date { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--coral); margin: .9rem 0 .3rem; }
+    .news-item h3 { font-size: 1.3rem; font-weight: 600; }
+    .news-item h3 a { text-decoration: none; }
+    .news-item h3 a:hover { color: var(--blue); }
+    .news-quote { font-size: .92rem; color: var(--ink-70); margin-top: .4rem; }
+
+    /* ── Footer: ink panel ── */
+    .site-foot { background: var(--ink); color: #c9c2b5; padding: 66px 0 30px; border-top: var(--rule); }
+    .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 44px; }
+    .site-foot h4 { font-family: "Fraunces", serif; color: var(--paper); font-size: 1.8rem; font-weight: 900; margin-bottom: .6rem; }
+    .site-foot h4::after { content: ""; display: block; width: 44px; height: 4px; background: var(--coral); margin-top: .8rem; }
+    .site-foot a { color: #c9c2b5; text-decoration: none; }
+    .site-foot a:hover { color: #fff; }
+    .foot-col h5 { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: #7c756a; margin-bottom: 1rem; }
+    .foot-col ul { list-style: none; display: flex; flex-direction: column; gap: .55rem; font-family: var(--mono); font-size: .82rem; }
+    .foot-social { display: flex; gap: 16px; margin-top: 1.1rem; font-family: var(--mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+    .foot-base { border-top: 1px solid #2d2a25; margin-top: 46px; padding-top: 22px; font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: #7c756a; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    /* ── Prose ── */
+    .prose { max-width: 68ch; font-size: 1.05rem; }
+    .prose p { margin-bottom: 1.1rem; }
+    .prose h2, .prose h3 { margin: 1.7rem 0 .6rem; }
+    .lede { font-family: "Fraunces", serif; font-size: 1.4rem; font-weight: 500; font-style: italic; color: var(--ink); }
+    .intro { max-width: 22ch; font-family: "Fraunces", serif; font-size: clamp(1.7rem, 4vw, 2.7rem); line-height: 1.12; font-weight: 500; letter-spacing: -0.015em; }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .news-list { grid-template-columns: 1fr 1fr; }
+      .foot-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 620px) {
+      .nav { display: none; } .nav-toggle { display: block; }
+      .grid, .news-list, .foot-grid { grid-template-columns: 1fr; }
+      .section { padding: 54px 0; } .hero-inner { padding: 70px 0 58px; }
+    }
+  </style>
+  {% if site.data.settings.analytics_snippet %}{{ site.data.settings.analytics_snippet }}{% endif %}
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="wordmark" href="/">{{ site.data.settings.name }}</a>
+      <nav class="nav">
+        {% for item in site.data.settings.navigation.primary %}<a href="{{ item.path }}">{{ item.label }}</a>{% endfor %}
+      </nav>
+      <button class="nav-toggle" aria-label="Menu" onclick="var n=document.querySelector('.nav');var o=n.style.display==='flex';n.style.cssText=o?'':'display:flex;flex-direction:column;position:absolute;top:72px;right:28px;background:var(--paper);padding:18px 22px;border:var(--rule);gap:14px;';">☰</button>
+    </div>
+  </header>
+
+  <main>{{ content }}</main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>{{ site.data.settings.name }}</h4>
+          {% if site.data.settings.tagline %}<p style="color:#c9c2b5;max-width:34ch;margin-bottom:.6rem">{{ site.data.settings.tagline }}</p>{% endif %}
+          {% if site.data.settings.address %}<p class="mono" style="color:#9a9388;letter-spacing:.04em">{{ site.data.settings.address }}</p>{% endif %}
+          <div class="foot-social">
+            {% if site.data.settings.social.instagram %}<a href="{{ site.data.settings.social.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+            {% if site.data.settings.social.facebook %}<a href="{{ site.data.settings.social.facebook }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+            {% if site.data.settings.social.twitter %}<a href="{{ site.data.settings.social.twitter }}" target="_blank" rel="noopener">X</a>{% endif %}
+          </div>
+        </div>
+        <div class="foot-col">
+          <h5>Programme</h5>
+          <ul>{% for item in site.data.settings.navigation.primary %}<li><a href="{{ item.path }}">{{ item.label }}</a></li>{% endfor %}</ul>
+        </div>
+        <div class="foot-col">
+          <h5>Find us</h5>
+          <ul>
+            {% if site.data.settings.email %}<li><a href="mailto:{{ site.data.settings.email }}">{{ site.data.settings.email }}</a></li>{% endif %}
+            {% if site.data.settings.phone %}<li><a href="tel:{{ site.data.settings.phone }}">{{ site.data.settings.phone }}</a></li>{% endif %}
+            {% if site.data.settings.donate_url %}<li><a href="{{ site.data.settings.donate_url }}">{{ site.data.settings.donate_text | default: "Support us" }}</a></li>{% endif %}
+          </ul>
+        </div>
+      </div>
+      <div class="foot-base">
+        <span>&copy; {{ site.time | date: "%Y" }} {{ site.data.settings.name }}</span>
+        {% if site.data.settings.charity_number %}<span>Charity no. {{ site.data.settings.charity_number }}</span>{% endif %}
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
